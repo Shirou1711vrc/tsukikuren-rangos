@@ -1,0 +1,27 @@
+# Tsukikuren
+# Un nombre visible exacto de VRChat por línea debajo de su rango.
+# Conserva los once encabezados. Un nombre puede aparecer en varios rangos.
+# Este archivo es público. No incluyas contraseñas ni datos de contacto.
+
+[Owner]
+Reizukyo
+
+[Co-Owner]
+
+[Security]
+
+[Host]
+
+[Dancer Manager]
+
+[Dancer Oficial]
+
+[Bartender]
+
+[VIP]
+
+[VIP+]
+
+[Patreon]
+
+[Maid]
