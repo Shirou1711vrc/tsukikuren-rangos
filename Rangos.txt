@@ -1,7 +1,12 @@
 # Tsukikuren
-# Un nombre visible exacto de VRChat por línea debajo de su rango.
+# En los apartados de abajo escribe un nombre visible exacto de VRChat por línea.
 # Conserva los once encabezados. Un nombre puede aparecer en varios rangos.
 # Este archivo es público. No incluyas contraseñas ni datos de contacto.
+
+# DJ · Vídeo de la cabina y de Dancers
+# Escribe el nombre visible en la misma línea, después de [DJ], separado por un espacio.
+# Conserva el signo # y copia la línea completa para cada DJ adicional.
+# [DJ]
 
 [Owner]
 Reizukyo
