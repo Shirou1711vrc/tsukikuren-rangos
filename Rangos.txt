@@ -18,7 +18,7 @@ Reizukyo
 [Host]
 
 [Dancer Manager]
-
+~ Lady - Xy ~
 [Dancer Oficial]
 _PANDYX
 [Bartender]
