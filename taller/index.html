@@ -132,7 +132,7 @@ nav button{flex:none}#collection{display:none}
 <li>Abre GitHub desde el taller, arrastra el JPG y confirma con <strong>Commit changes</strong>. Vuelve aquí y pulsa <strong>Comprobar publicación</strong>. Repite con cada hoja que hayas editado.</li></ol>
 <p>Cuando te acerques al cuadro, el mapa descargará la hoja. La caché puede tardar en actualizarse. Las hojas cercanas ya cargadas se revisan cada 15 minutos.</p>
 <h3>Para quitar el borde fijo en VRChat · Una sola vez</h3>
-<p>Abre el proyecto del club en Unity. Las dos escenas están en <strong class="filecode">Assets/ClubWorld/Utsushi 0.39/Escenas</strong></p>
+<p>Abre el proyecto del club en Unity y ve a <strong>Tsukikuren → Cuadros y publicación</strong>. Ahí puedes abrir la escena de cada plataforma y el panel de VRChat. También encontrarás las escenas en <strong class="filecode">Assets/ClubWorld/Utsushi 0.39/Escenas</strong></p>
 <ol><li>Abre <strong>Tsukikuren_Utsushi_PC</strong>. En <strong>VRChat SDK → Show Control Panel → Builder</strong>, selecciona solo <strong>Windows</strong>. Comprueba que actualizas el mundo Tsukikuren y pulsa <strong>Build &amp; Publish</strong>.</li>
 <li>Abre <strong>Tsukikuren_Utsushi_Android</strong>. Selecciona solo <strong>Android</strong>, confirma el cambio y espera la importación. Publica bajo el mismo mundo y el mismo Blueprint ID.</li></ol>
 <p>En las siguientes ediciones de fotos basta con actualizar el JPG. <a target="_blank" rel="noopener" href="https://creators.vrchat.com/platforms/android/cross-platform-setup/">Guía de VRChat</a></p>
@@ -509,7 +509,7 @@ async function request(url){
  }finally{clearTimeout(timer)}
 }
 async function online(q){
- const r=await request(repo+q.file+'?ref=main');
+ const r=await request(repo+q.file+'?ref=main&revision='+Date.now());
  const js=JSON.parse(await r.text());
  if(js.encoding!=='base64'||!js.content||!js.sha||js.size>1000000)throw Error('La hoja de GitHub no está disponible en el formato esperado.');
  const im=await decode("data:image/jpeg;base64,"+js.content.replace(/\s/g,''));
