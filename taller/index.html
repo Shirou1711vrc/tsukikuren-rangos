@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#181419"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com https://shirou1711vrc.github.io; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tsukikuren · Taller de cuadros</title>
+<style>
+:root{color-scheme:dark;--bg:#100f13;--panel:#1a181e;--input:#121116;--border:#353039;--gold:#f4d29f;--rosa:#ff8195;--ink:#f8f1ea;--muted:#b8afb9;--red:#e4506c;--green:#80d4ab;font:15px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}body{background:radial-gradient(ellipse at 31% 0%,#35192160,transparent 48%);min-height:100vh}
+button,input,a,select{font:inherit;color:inherit}button,a{cursor:pointer}button,.btn,select,input[type=text]{border-radius:9px;background:#26232b;border:1px solid var(--border);padding:10px 14px;font-weight:540;transition:background .16s,border-color .16s}button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none}
+button:hover:not(:disabled),.btn:hover,select:hover{border-color:#7a6875;background-color:#332d38}button:disabled{opacity:.38;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:active:not(:disabled){transform:translateY(1px)}button,select{cursor:pointer}button,input,select{min-width:0}svg{height:19px;width:19px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65}
+[hidden]{display:none!important}.muted,small{color:var(--muted)}small{font-size:13px}.wrap{width:min(1260px,94%);margin:auto}
+header{background:#151318eb;border-bottom:1px solid #312930}header .wrap,.row,.brand,nav,footer{display:flex;align-items:center;gap:13px}
+header .wrap{min-height:73px;gap:12px}.brand{color:var(--gold);letter-spacing:3.5px;font:600 18px Georgia,serif;letter-spacing:.19em}.brand svg{width:42px;height:42px}
+.grow{flex:1}#saved{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}#saved svg{color:var(--green)}
+.clean{background:transparent;border-color:transparent}header button,footer button{font-size:14px;padding:9px 13px}
+h1{font:normal clamp(32px,3vw,42px)/1.12 Georgia,serif;letter-spacing:-.03em}h2{font-size:19px;font-weight:600;letter-spacing:-.02em}
+.intro{margin:31px 0 25px;justify-content:space-between}.intro p{color:var(--muted);margin-top:7px;font-size:15px}
+.main{background:#ee7588!important;border-color:#f88fa0!important;box-shadow:0 4px 24px #bd2d541a;color:#220f17!important;padding:13px 21px;font-weight:700}.main:hover:not(:disabled){background:#ff93a4!important}
+nav{gap:4px;border-bottom:1px solid var(--border);margin-bottom:21px}
+nav button{background:none;border:none;border-radius:7px 7px 0 0;color:var(--muted);padding:12px 18px 15px;position:relative;font-size:15px;white-space:nowrap}
+nav button[aria-pressed=true]{color:var(--gold)}nav button[aria-pressed=true]:after{content:"";position:absolute;bottom:-1px;height:2px;left:8px;right:8px;background:var(--gold)}
+nav b,.count{border:1px solid var(--border);border-radius:6px;font:500 12px/1.6 "Segoe UI",sans-serif;color:#b8aeba;padding:0 6px}
+.layout{display:grid;grid-template-columns: minmax(224px, .83fr) minmax(300px,1.61fr) minmax(305px,1.08fr);gap:18px;align-items:stretch}
+.panel,.stage,dialog{border:1px solid var(--border);border-radius:16px;background:var(--panel);min-width:0}.panel{padding:23px}
+.panel>.row:first-child{gap:10px}.step{color:var(--gold);font-size:13px;font-weight:650;border:1px solid #775d43;background:#352922;border-radius:50%;display:inline-grid;place-items:center;width:25px;height:25px}
+#numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:23px}#numbers button{position:relative;padding:0;height:clamp(38px,5.38vh,52px);background:#221f26;border:1px solid #3c3741;font-size:15px;font-variant-numeric:tabular-nums}
+#numbers [aria-pressed=true]{background:#472632;color:#ffa2ac;border-color:#ed7387;font-weight:700}
+#numbers .changed:after,.dot{content:"";display:block;background:var(--rosa);border-radius:50%;width:6px;height:6px;flex:none}
+#numbers .changed:after{position:absolute;right:5px;top:5px}
+#numbers .local:not(.changed):after{content:"";width:5px;height:5px;position:absolute;top:5px;right:5px;background:var(--green);border-radius:50%}
+.legend{font-size:12px;color:var(--muted);margin-top:14px;gap:7px;flex-wrap:wrap}.left{display:flex;flex-direction:column}
+.loc{margin-top:auto;padding-top:21px}.loc>div{border-top:1px solid var(--border);padding-top:18px}.loc p{margin-top:7px;font-size:15px}.eyebrow,.loc small{color:var(--gold);text-transform:uppercase;font-weight:600;font-size:11px;letter-spacing:.14em}.loc svg{margin-right:6px;width:16px}
+.stage{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;align-items:center;min-height:540px;background:radial-gradient(ellipse at 50% 40%,#60344460,#21192195 65%,#17151b),#251f2a;isolation:isolate}
+.stage:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#cfb6bb42 1px,transparent 1px);background-size:17px 17px;mask-image:linear-gradient(110deg,#000,transparent,#000);z-index:-2}
+#stageTop{width:100%;justify-content:space-between;padding:14px 18px;color:#dbd2d9;font-size:13px}
+#stageTop button{padding:6px;border:1px solid #564751;background:#231e25;border-radius:8px}
+#art{width:100%;display:flex;align-items:center;justify-content:center;flex-grow:1;min-height:0;position:relative;padding:6px 20px 12px}
+canvas{display:block}#preview{position:absolute;max-height:calc(100% - 14px);max-width:calc(100% - 42px);height:auto;width:auto;box-shadow:0 17px 45px #07030ccc,0 1px 3px #090611;cursor:pointer;touch-action:manipulation}
+#preview.move{cursor:grab;touch-action:none}#preview.move:active{cursor:grabbing}.drag{outline:2px dashed var(--rosa);outline-offset:-5px}
+.browse{padding:14px 0 17px;gap:20px}.browse button,.icon{padding:7px;background:transparent}.browse b{font-size:14px;text-align:center;min-width:126px;font-weight:570}
+.drop{width:100%;background:#2d2029;border:1px dashed #955365;color:#ffa0b0;padding:19px 0;border-radius:11px;display:flex;flex-direction:column;gap:7px;margin-top:20px;font-weight:600;font-size:16px}
+.drop small{color:#c6adb8;font-weight:400;font-size:12px}.drop svg{width:27px;height:27px}.drop.has{padding:10px 12px;flex-direction:row;font-size:14px;border-style:solid}.drop.has svg{width:19px;height:19px}.drop.has small{display:none}
+.divider{border-top:1px solid var(--border);padding-top:17px;margin-top:19px}.field,label{display:block;font-size:14px;font-weight:550;margin-top:15px}
+.seg{background:#100f14;padding:4px;border:1px solid #353039;display:flex;margin-top:9px;border-radius:10px;gap:4px}.seg button{flex:1;background:transparent;color:var(--muted);border:1px solid transparent;font-size:14px;padding:8px 3px;gap:6px}
+.seg button[aria-pressed=true]{background:#42323a;color:#ffd2d6;border-color:#765061}.seg svg{width:16px}
+select,input[type=text]{background:#121116;width:100%;margin-top:7px;padding:10px 12px;font-size:14px;font-weight:400;min-height:41px}
+select{padding-left:10px}input::placeholder{color:#948b9a}input[type=range]{accent-color:var(--rosa);width:100%;margin:8px 0;cursor:pointer}
+#axes label{margin-top:12px;display:flex;align-items:center;gap:11px;font-size:13px}#axes button{font-size:13px}#axes small{display:block;margin-top:6px}input[type=color]{background:transparent;border:1px solid #897080;border-radius:5px;height:27px;width:50px;padding:1px;cursor:pointer}
+#nomarco,#flat{color:#d7c3cd;font-size:13px;margin-top:16px;line-height:1.6}
+#reset{padding:3px 6px;color:#bcb1bb;margin-left:auto}#reset:hover{color:#ff8797}
+.right{display:flex;flex-direction:column}.spacer{flex:1;min-height:17px}#footnote{font-size:12.5px;line-height:1.52;display:flex;gap:9px}#footnote svg{width:16px;height:16px;margin-top:2px;flex:none;color:var(--gold)}
+footer{justify-content:space-between;margin:14px 0;padding-bottom:22px;color:var(--muted);font-size:13px}footer button{padding:6px 0;color:#e5cba7}
+dialog{margin:auto;padding:26px;width:min(560px,94vw);color:var(--ink);max-height:91vh;box-shadow:0 24px 120px #0009}
+dialog::backdrop{background:#08070cd6;backdrop-filter:blur(6px)}dialog h2{font:normal 28px Georgia,serif}dialog p,dialog li{font-size:14px;line-height:1.65;color:#cfc6cf;margin:10px 0}dialog a{color:var(--gold)}dialog strong{color:#fff2df}dialog ol{padding-left:22px}
+dialog h3{font-size:16px;color:var(--gold);margin:22px 0 4px}dialog button,.btn{font-size:14px}.spread{justify-content:space-between}dialog .buttons{display:grid;gap:10px;margin:20px 0 12px}dialog .buttons button{justify-content:flex-start;gap:13px}
+#publish{width:min(815px,95vw)}.columns{display:grid;grid-template-columns:1fr 1.06fr;gap:24px;margin-top:20px}.sheet{display:flex;flex-direction:column;gap:13px;align-items:center;justify-content:center;border-radius:12px;background:#100e14;padding:16px;text-align:center}
+.sheet canvas{max-height:310px;max-width:100%;width:auto;height:auto}.sheet b{font-weight:600;color:var(--gold)}#todo{color:#f8c5cf}
+#publish .main,#github,#check,#offline{width:100%;margin:5px 0;padding:10px 8px}
+#github{background:#f2e7db;color:#201b20}a[aria-disabled=true]{opacity:.38;pointer-events:none}
+#status{font-size:13px;line-height:1.55;color:var(--gold);margin-top:8px}#msg{position:fixed;max-width:90vw;bottom:20px;left:50%;transform:translateX(-50%);background:#fce8d4;color:#251924;border-radius:10px;padding:13px 20px;box-shadow:0 3px 30px #1009178c;z-index:20;font-size:14px;margin:0 auto;border:none}
+#large{background:#161319;padding:16px;max-width:97vw;width:fit-content;max-height:97vh}#large canvas{max-width:85vw;max-height:80vh;margin:0 auto 8px}#large .row{justify-content:space-between;margin-bottom:10px}
+#mobile{display:none}.filecode{display:block;word-break:break-word;margin-top:5px;color:#f6d9bc;user-select:all}
+@media(max-width:1100px){.wrap{width:96%}.layout{gap:12px;grid-template-columns:minmax(202px,.8fr) minmax(285px,1.2fr) minmax(284px,1fr)}.panel{padding:17px}nav button{padding:12px}#numbers{gap:6px}#saved span{display:none}}
+@media(max-width:860px){.wrap{width:93%}#saved,.brand+small{display:none}nav{overflow:auto;scrollbar-width:thin}.layout{grid-template-columns:1fr 1fr}.left{grid-column:1/-1;padding:15px 17px}#numbers{display:flex;overflow:auto;margin-top:12px;scrollbar-width:thin;padding:3px 1px 7px}#numbers button{min-width:44px}.loc{padding-top:6px}.loc>div{padding:0;border:0}.loc small,.legend{display:none}.loc p{margin:0;color:var(--gold);font-size:14px}.stage{min-height:480px}.intro{margin:22px 0 16px}.intro p{font-size:14px}nav b{display:none}}
+@media(max-width:650px){.brand{font-size:14px;gap:7px}.brand svg{width:32px;height:32px}header .wrap{min-height:59px;gap:5px}header button{font-size:13px;padding:8px}#help span,header button svg{display:none}#help svg{display:block}.intro .main{display:none}.layout,.columns{grid-template-columns:100%}.stage{min-height:400px;height:58vh;max-height:555px}#mobile{display:flex;width:100%;margin-top:17px}nav{margin-bottom:13px}#publish{padding:17px}.columns{gap:10px}.sheet canvas{max-height:180px}dialog h2{font-size:23px}#publish p{font-size:13px;line-height:1.45}footer{flex-wrap:wrap}.browse{padding:10px 0}#stageTop{padding:11px 15px}.drop{margin-top:12px;padding:13px 0}.left{padding:12px 15px}.panel h2{font-size:17px}.step{width:22px;height:22px}.intro h1{font-size:29px}.intro p{font-size:13px}button,input[type=text],select{font-size:16px}}
+nav button{flex:none}#collection{display:none}
+#stageTop #published{font-size:12px;gap:6px;padding:6px 10px;border-color:#4f414b}#published svg{width:15px;height:15px}
+#stageTop .row{gap:8px}.sheet #proof{min-width:0;max-width:100%}
+@media(max-width:740px){#tabs{display:none}#collection{display:block;margin:0 0 12px;font-size:15px;padding:10px 12px;background:#231c22;color:var(--gold);border-color:#54434d}}
+@media(min-width:861px) and (max-height:810px){header .wrap{min-height:58px}.intro{margin:16px 0 10px}.intro h1{font-size:31px}.intro p{margin-top:4px;font-size:14px}nav button{padding:9px 12px}nav{margin-bottom:15px}.panel{padding:18px}.stage{min-height:485px}.drop{padding:12px 0;margin-top:14px}.divider{margin-top:13px;padding-top:13px}label{margin-top:10px}footer{margin-top:6px}.spacer{min-height:12px}}
+</style></head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" stroke-width="1.1" stroke="#e9bf89"/><path d="M34 5a20 20 0 1 0 10 23A18 18 0 1 1 34 5" fill="#ee6d82" stroke="none"/><g fill="#f6c795" stroke="none"><path id="petal" d="M27 23Q17 11 25 9L27 12 29 9Q37 11 27 23"/><use href="#petal" transform="rotate(72 27 23)"/><use href="#petal" transform="rotate(144 27 23)"/><use href="#petal" transform="rotate(216 27 23)"/><use href="#petal" transform="rotate(288 27 23)"/></g><circle cx="27" cy="23" r="3" fill="#ad2645" stroke="none"/></svg>TSUKIKUREN</div>
+<div class="grow"></div><div id="saved" role="status"></div>
+<button id="project" data-i="folder">Proyecto</button><button class="clean" id="help" data-i="help" aria-label="Ayuda"><span>Ayuda</span></button>
+</div></header>
+<main class="wrap">
+<div class="intro row"><div><h1>Taller de cuadros</h1><p>Elige un cuadro, añade tu foto y prepara el cambio para el mapa.</p></div>
+<button class="main" data-i="cloud" id="start">Preparar publicación</button></div>
+<nav id="tabs" aria-label="Colecciones"></nav><select id="collection" aria-label="Elegir colección"></select>
+<div class="layout">
+<section class="panel left"><div class="row"><span class="step">1</span><h2>Elige el cuadro</h2></div>
+<div id="numbers" aria-label="Números de cuadro"></div>
+<div class="row legend"><i class="dot"></i> Cambio pendiente</div>
+<div class="loc"><div><small data-i="pin">Ubicación en el mapa</small><p id="where"></p></div></div>
+</section>
+<section class="stage" id="stage" aria-label="Vista previa"><div class="row" id="stageTop"><span class="eyebrow">Vista previa</span><div class="row"><button data-i="plain" id="published">Ver publicado</button><button data-i="expand" title="Ampliar" aria-label="Ampliar vista previa" id="expand"></button></div></div>
+<div id="art"><canvas id="preview" tabindex="0" role="img" aria-label="Foto del cuadro. Pulsa para elegir una foto."></canvas></div>
+<div class="row browse"><button data-i="left" id="prev" aria-label="Anterior"></button><b id="caption"></b><button data-i="right" id="next" aria-label="Siguiente"></button></div>
+</section>
+<section class="panel right"><div class="row"><span class="step">2</span><h2>Personaliza</h2><button id="reset" class="clean icon" title="Volver a la muestra" aria-label="Volver a la muestra" data-i="reset"></button></div>
+<button class="drop" id="photo" data-i="image"><span id="pick">Elegir foto</span><small>O arrastra aquí un JPG, PNG o WebP</small></button>
+<div id="flat" hidden>La imagen ya está terminada. Para poder quitar un marco integrado en la foto, elige el archivo original.</div>
+<div id="controls">
+<div class="divider"><strong>Marco</strong><div class="seg"><button id="yes" data-i="frame">Con marco</button><button id="no" data-i="plain">Sin marco</button></div></div>
+<div id="options">
+<label>Diseño<select id="style"><option value="vip">VIP</option><option value="plus">VIP+ · Dos nombres</option><option value="patreon">Patreon</option><option value="sponsor">Patrocinador</option><option value="dancer">Dancer</option><option value="maid">Maid Café</option><option value="bar">Bartender</option><option value="makeup">Makeup</option><option value="security">Security</option></select></label>
+<label>Nombre <span class="muted">· opcional</span><input id="name" type="text" placeholder="Nombre visible" maxlength="38" autocomplete="off"></label>
+<label id="second">Segundo nombre<input id="other" type="text" maxlength="38" autocomplete="off" placeholder="Nombre de la pareja"></label></div>
+<p id="nomarco" hidden>La foto se mostrará sin adornos, número ni nombres. Puedes recuperar el marco en cualquier momento.</p>
+<div id="axes" hidden>
+<div class="seg"><button id="cover">Rellenar</button><button id="fit">Foto completa</button></div>
+<label id="background">Fondo <input type="color" id="bg" value="#110f17"></label>
+<label>Zoom<input type="range" min="1" max="4" step=".01" value="1" id="zoom"><output id="scale"></output></label>
+<small>Arrastra la foto para moverla. También puedes usar las flechas del teclado.</small></div>
+</div>
+<div class="spacer"></div><small id="footnote"><span data-i="lock"></span><span>La foto se queda en este navegador hasta que subas el JPG a GitHub.</span></small>
+</section></div>
+<button class="main" data-i="cloud" id="mobile">Preparar publicación</button>
+<footer><span>Utsushi 0.39 · PC y Quest</span><button class="clean" id="how" data-i="book">Cómo actualizar el mapa</button></footer>
+</main>
+<input type="file" id="pic" accept="image/jpeg,image/webp,image/png" multiple hidden>
+<input type="file" id="proj" accept=".json" hidden><input type="file" id="whole" accept="image/jpeg" hidden>
+<dialog id="files"><div class="row spread"><h2>Mi proyecto</h2><button data-close data-i="x" class="icon" aria-label="Cerrar"></button></div>
+<p>El borrador se guarda en este navegador. Descarga una copia privada para cambiar de equipo o recuperar las fotos originales del taller.</p>
+<div class="buttons">
+<button id="save" data-i="download">Guardar copia privada · JSON</button>
+<button id="open" data-i="folder">Abrir proyecto · 0.35 o 0.39</button>
+<button id="import" data-i="image">Abrir hoja JPG en este grupo</button>
+<button id="remote" data-i="cloud">Ver la hoja publicada en el mapa</button>
+<button id="undo" data-i="reset">Descartar cambios de este cuadro</button>
+<button id="png" data-i="frame">Descargar marco transparente · PNG</button>
+<button id="pack" data-i="download">Descargar las 14 hojas · ZIP</button></div>
+<small>Nunca subas el JSON a GitHub. Contiene tus imágenes y nombres.</small></dialog>
+<dialog id="guide"><div class="row spread"><h2>Cómo actualizar el mapa</h2><button data-close data-i="x" class="icon" aria-label="Cerrar"></button></div>
+<h3>Para cambiar fotos o marcos</h3>
+<ol><li>Elige un número y coloca la foto. Para logos, prueba <strong>Sin marco</strong> y <strong>Foto completa</strong>.</li>
+<li>Pulsa <strong>Preparar publicación</strong>. Revisa la hoja con los cuadros que comparten el JPG y guárdala con el nombre indicado.</li>
+<li>Abre GitHub desde el taller, arrastra el JPG y confirma con <strong>Commit changes</strong>. Vuelve aquí y pulsa <strong>Comprobar publicación</strong>. Repite con cada hoja que hayas editado.</li></ol>
+<p>Cuando te acerques al cuadro, el mapa descargará la hoja. La caché puede tardar en actualizarse. Las hojas cercanas ya cargadas se revisan cada 15 minutos.</p>
+<h3>Para quitar el borde fijo en VRChat · Una sola vez</h3>
+<p>Abre el proyecto del club en Unity. Las dos escenas están en <strong class="filecode">Assets/ClubWorld/Utsushi 0.39/Escenas</strong></p>
+<ol><li>Abre <strong>Tsukikuren_Utsushi_PC</strong>. En <strong>VRChat SDK → Show Control Panel → Builder</strong>, selecciona solo <strong>Windows</strong>. Comprueba que actualizas el mundo Tsukikuren y pulsa <strong>Build &amp; Publish</strong>.</li>
+<li>Abre <strong>Tsukikuren_Utsushi_Android</strong>. Selecciona solo <strong>Android</strong>, confirma el cambio y espera la importación. Publica bajo el mismo mundo y el mismo Blueprint ID.</li></ol>
+<p>En las siguientes ediciones de fotos basta con actualizar el JPG. <a target="_blank" rel="noopener" href="https://creators.vrchat.com/platforms/android/cross-platform-setup/">Guía de VRChat</a></p>
+<p>Las imágenes que publiques serán públicas y podrán conservarse en el historial de GitHub. Usa solo fotos y nombres con permiso.</p>
+<h3>Para continuar con tu trabajo anterior</h3><p>Usa <strong>Proyecto → Abrir proyecto</strong> y selecciona tu JSON. Si solo tienes un JPG terminado, el marco ya forma parte de los píxeles. Añade la foto original para cambiarlo. Los diseños son decorativos y no asignan rangos.</p></dialog>
+<dialog id="publish"><div class="row spread"><h2>Preparar publicación</h2><button data-close data-i="x" class="icon" aria-label="Cerrar"></button></div>
+<div class="columns"><div class="sheet"><div id="proof"></div><b id="filename"></b><small id="todo"></small><small id="source"></small></div>
+<div><p>Revisa la hoja. Solo este JPG será público cuando lo confirmes en GitHub.</p>
+<button class="main" id="download" data-i="download" disabled>1. Guardar JPG</button>
+<p>Conserva el nombre exacto, sin añadir «(1)».</p>
+<a class="btn" id="github" data-i="external" target="_blank" rel="noopener noreferrer" href="https://github.com/Shirou1711vrc/tsukikuren-rangos/upload/main/cuadros">2. Abrir GitHub</a>
+<p>Arrastra el JPG a la página que se abre y pulsa <strong>Commit changes</strong>. Después vuelve aquí.</p>
+<button id="check" data-i="check">3. Comprobar publicación</button>
+<div id="status" role="status"></div><button id="offline" hidden>Preparar solo con mi copia local</button><button id="more" class="main" hidden>Siguiente hoja pendiente</button>
+</div></div></dialog>
+<dialog id="large"><div class="row"><span id="largeName"></span><button class="icon" data-close data-i="x" aria-label="Cerrar"></button></div><div id="detail"></div></dialog>
+<div id="msg" role="status" popover="manual"></div>
+<script>// El dibujo usa coordenadas del recuadro, independientes de la resolución de salida.
+const paletas={
+ makeup:['#32153d','#913671','#ffc1bc','#fff0dc','#833989','#fca1e1','#5f134a','MAKEUP'],
+ security:['#09172a','#22478b','#63bbdf','#faeac3','#154481','#88dfff','#0c224e','SECURITY'],
+ sponsor:['#21141d','#793735','#ea965a','#ffdead','#942237','#fac558','#500c22','PATROCINADOR'],
+ vip:['#1c103a','#7a286f','#ff736d','#ffc571','#532297','#f567fa','#ad112e','VIP'],
+ patreon:['#070f28','#154876','#49aeac','#ffe09d','#195b86','#64fce1','#0c3748','PATREON'],
+ dancer:['#280827','#932041','#ff514b','#ffd199','#bc1037','#ff8b83','#690621','DANCER'],
+ maid:['#251631','#8c4059','#ffad9a','#fff3c8','#a83057','#ffc3d9','#6e243f','MAID CAFÉ'],
+ bar:['#0a1d29','#1d584e','#d78a3b','#fff0a8','#126859','#82f5ce','#103534','BARTENDER']
+};
+function draw(c,a,s={},overlay=false){
+ const frame=s.frame??(a.g!=='patreon'),g=s.style||a.g,[night,mid,dawn,light,jewel,glow,base,label]=paletas[g], wide=a.g==='patreon', w=wide?640:384,h=wide?360:576,m=w/2;
+ const ctx=c.getContext('2d');ctx.save();ctx.scale(c.width/w,c.height/h);ctx.clearRect(0,0,w,h);
+ if(s.flat&&!overlay){ctx.drawImage(s.flat,0,0,w,h);ctx.restore();return}
+ const grad=(x,y,u,v,...t)=>{let f=ctx.createLinearGradient(x,y,u,v);t.forEach((k,i)=>f.addColorStop(i/(t.length-1),k));return f},
+ vert=(y,b,...t)=>grad(0,y,0,b,...t),gold=grad(0,0,w,h,'#8d4723','#ffdf93','#fff7df','#ae602a','#ffeeb6','#965528','#ffde98'),
+ path=(d,f,t,l=1)=>{let p=new Path2D(d);if(f){ctx.fillStyle=f;ctx.fill(p)}if(t){ctx.lineWidth=l;ctx.strokeStyle=t;ctx.stroke(p)}},
+ ln=(d,t,l)=>path(d,null,t,l),rect=(x,y,u,v,t)=>{ctx.fillStyle=t;ctx.fillRect(x,y,u,v)},
+ dot=(x,y,r,t)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=t;ctx.fill()},
+ at=(x,y,r,z,fn)=>{ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.scale(z,z);fn();ctx.restore()},
+ mirror=fn=>{fn();ctx.save();ctx.translate(w,0);ctx.scale(-1,1);fn();ctx.restore()},
+ star=(x,y,r,t)=>at(x,y,0,r,()=>path('M-1 0Q0 -.04 0 -1.6Q.05 0 1 0Q0 .04 0 1.6Q-.05 0 -1 0',t)),
+ txt=(str,y,size,max,col=light,space=2)=>{ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+size+'px Georgia,serif';ctx.letterSpacing=space+'px';ctx.shadowColor='#070108';ctx.shadowBlur=5;ctx.shadowOffsetY=1;ctx.fillStyle=col;ctx.fillText(str,m,y,max);ctx.restore()};
+ let seed=223+Number(a.n)*411+g.length*103;
+ function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
+ function flower(x,y,r,b=glow){at(x,y,rand()*3,r/10,()=>{for(let i=0;i<5;i++){ctx.rotate(1.25664);path('M0 0C-7 -4 -3 -12 -1 -10L0 -8L2 -10C5 -10 5 -2 0 0',b,light,.45)}dot(0,0,2,'#fff4c1')})}
+ const H=!frame?h:wide?288:464;
+ if(!overlay){
+ rect(0,0,w,h,vert(0,H,night,mid,dawn,night));
+ if(s.img){
+  const im=s.img, area=frame?H+26:h, k=(s.fit?Math.min:Math.max)(w/im.width,area/im.height)*(+s.zoom||1),W=k*im.width,L=k*im.height; if(!frame||s.fit)rect(0,0,w,h,s.bg||'#110f17');
+  ctx.imageSmoothingQuality='high';ctx.drawImage(im,(w-W)*(1-(s.x||0)/100)/2,(area-L)*(1-(s.y||0)/100)/2,W,L);
+  if(frame)rect(0,0,w,H,vert(0,H,night+'6a','#00000000','#00000000',night+'44'));
+ }else{
+  // Vistas nocturnas para las plazas sin retrato.
+  const Y=H*.44, R=wide?80:92, lake=H*.74;
+  for(let i=0;i<135;i++){let x=w*rand(),y=lake*rand();dot(x,y,rand()*.92+.15,'#ffefcb99');if(i%17===0)star(x,y,2+3*rand(),'#fff6ce')}
+  const gau=ctx.createRadialGradient(m,Y,R*.2,m,Y,R*1.8);gau.addColorStop(0,light+'78');gau.addColorStop(1,dawn+'00');rect(0,0,w,H,gau);
+  for(const r of [R+4,R+10,R+26]){ctx.beginPath();ctx.arc(m,Y,r,0,Math.PI*2);ctx.strokeStyle=light+'9f';ctx.lineWidth=r===R+4?1.8:.7;ctx.stroke()}
+  dot(m,Y,R,vert(Y-R,Y+R,'#fff6c6',light,dawn,dawn));dot(m,Y,R-5,vert(Y-R,Y+R,mid,night,night));
+  at(m,Y-4,0,wide?.91:1,()=>{
+   if(g==='vip'){
+    path('M-49 -16L-28 -1L-16 -25L0 -5L16 -25L28 -1L49 -16L33 23Q0 15 -33 23Z',gold);
+    path('M0 -43L12 -25L0 -12L-12 -25Z',gold);path('M0 -37L6 -25L0 -17L-6 -25Z',jewel);
+    ln('M-34 29Q0 21 34 29',light,3);star(0,5,8,night);for(const x of [-50,50])dot(x,-20,3.5,light)
+   }else if(g==='security'){
+    path('M-36 -27L0 -44L36 -27V-3Q34 26 0 43Q-34 26 -36 -3Z',gold);
+    path('M-29 -23L0 -36L29 -23V-2Q25 22 0 35Q-25 22 -29 -2Z',base);star(0,-2,18,glow)
+   }else if(g==='makeup'){
+    at(0,0,.58,1,()=>{path('M-6 -2L-4 43Q0 49 4 43L6 -2Z',gold);rect(-7,-13,14,14,light);
+    path('M-7 -14Q-29 -44 0 -45Q28 -43 7 -14Z',glow,gold,2)});star(-26,-22,10,light);flower(27,12,12)
+   }else if(g==='dancer'){
+    for(let k=-4;k<=4;k++)at(0,32,k*.29,1,()=>{path('M0 0L-11 -71Q0 -76 11 -71Z',k%2?light:gold,night,1);ln('M0 0L-3 -33',mid,3)});
+    dot(0,32,5,light);flower(0,-19,13,base)
+   }else if(g==='maid'){
+    path('M-37 -6H32Q30 26 13 27H-16Q-36 19 -37 -6',gold);ln('M31 -2C57 -12 49 16 26 14M-45 32Q0 40 45 32',light,4);
+    for(let k=-1;k<=1;k++)at(k*14,-13,0,k===0?1:.7,()=>ln('M0 0C11 -14 -10 -16 1 -31',light,2.5));flower(-2,10,9,base)
+   }else if(g==='bar'){
+    ln('M-39 -22H39L0 14ZM0 14V39M-20 40H20',light,3);
+    path('M-26 -15L26 -15L0 9Z',gold);ln('M-19 0L-42 -40',light,2);dot(-25,-27,8,dawn);star(22,-37,6,light)
+   }else{
+    path('M16 -45A48 48 0 1 0 47 11A43 43 0 0 1 16 -45',gold);star(16,-10,14,light);star(40,-31,5,glow);flower(-28,22,13,jewel)
+   }
+  });
+  for(let i=0;i<14;i++){
+   let x=rand()*w,y=lake*(.43+.52*rand());if(Math.abs(x-m)<R)continue;
+   ln('M'+x+' '+y+'h38q5 0 3 -4h-21q-5 -4 1 -6h45',light+'a0',1)
+  }
+  for(let k=0;k<3;k++){
+   let d='M0 '+lake;
+   for(let x=0;x<w+39;x+=27)d+='L'+x+' '+(lake-12-(.16+Math.abs(x-m)/m)*(rand()*65+30)+k*13);
+   path(d+'V'+(lake+3)+'H0Z',[mid,night+'dd','#120d1d'][k],k===0?light+'9a':gold,1)
+  }
+  rect(0,lake,w,H-lake,vert(lake,H,night,mid,night));
+  for(let i=0;i<260;i++){let y=rand(),x=rand()*w;rect(x,lake+y*(H-lake),rand()*20+2,rand()*1.4,Math.abs(x-m)<(20+y*95)?light+'96':glow+'4c')}
+  at(w*.76,lake+1,0,wide?.88:.76,()=>{
+    rect(-14,-69,28,69,night);for(let i=0;i<3;i++){const j=-64+i*24,b=27+6*i;rect(-14,j,28,13,light);
+    for(let k=-14;k<16;k+=5)rect(k,j,2,16,night);
+    path('M0 '+(j-18)+'Q'+b*.6+' '+j+' '+b+' '+(j-6)+'L'+(b-6)+' '+(j+1)+'H'+(6-b)+'L'+(-b)+' '+(j-6)+'Q'+(-b*.6)+' '+j+' 0 '+(j-18),night,gold,1.2)}
+    ln('M0 -80V-103',light,2)
+  });
+  at(0,wide?100:162,-.12,wide?1.35:1,()=>{
+   path('M0 13Q39 13 83 -26L122 -35L82 -23L58 -1L91 3L59 2L0 27Z',night,gold,1);
+   for(let i=0;i<22;i++){let x=rand()*99;flower(14+x,16-x*.50+26*(rand()-.5),rand()*6+2.4,i%3===0?light:glow)}
+  });
+ }
+ }
+ if(!frame){if(!s.img&&!overlay)txt('TSUKIKUREN   /   '+a.n,h-28,15,w-50,light,3);ctx.restore();return}
+ rect(0,H-114,w,137,vert(H-114,H+14,'#06041000','#100719da','#09030dfc'));
+ // Orla metálica y coronación
+ ctx.lineJoin='round';
+ const vip=g==='vip', hi=wide?39:56;
+ mirror(()=>{
+  rect(0,0,5,h,gold);rect(5,0,5,h,night);rect(11,0,1,h,light);
+  path('M4 0H'+m+'V'+hi+'Q'+(m-57)+' -2 0 20Z',night,gold,2);
+  path('M'+(m-105)+' 0L'+m+' '+hi+'V0Z',vert(0,hi,base,night),gold,1.5);
+  path('M'+(m-163)+' 4L'+(m-61)+' 9L'+m+' '+hi+'L'+(m-69)+' 24Z',grad(m-150,0,m,42,jewel,glow,jewel,night),gold,1);
+  path('M7 0L33 40L14 '+(H*.52)+'L5 '+H+'Z',vert(0,H,jewel,glow,jewel,night),gold,1.5);
+  path('M11 30L30 41L17 130Z',glow+'b3');ln('M12 147L27 126L15 192',light,1.3);
+  if(g==='makeup'){
+   for(let i=1;i<=4;i++)flower(17+9*(i%2),39+i*21,7+i,i%2?glow:base)
+  }else if(g==='security'){
+   for(let i=0;i<3;i++)path('M12 '+(56+i*20)+'l32 -18v12l-32 18Z',i%2?glow:gold,night);
+  }else if(g==='maid'){
+   for(let j=0;j<10;j++){dot(20,36+j*12,5,light);dot(20,36+j*12,3,base)}
+   flower(30,55,17);flower(29,H-57,15)
+  }else if(g==='dancer'){
+   for(let j=0;j<4;j++)path('M16 '+(48+j*19)+'l'+(42-7*j)+' -23l-36 44Z',j%2?gold:base,gold)
+  }else if(g==='bar'||wide){
+   for(let j=0;j<3;j++)ln('M'+(22+j*8)+' 90V'+(60-j*10)+'l25 -25h54',gold,1.9);
+   star(48,41,8,light)
+  }else{ln('M11 7Q35 15 55 44L21 36Z',gold,1.6);star(30,27,6,light)}
+ });
+ rect(0,0,w,3,gold);
+ at(m,hi,0,1,()=>{path('M-28 -26L0 -42L28 -26L0 10Z',night,gold,1.6);path('M-21 -24L0 -37L21 -24L0 4Z',base,gold,.8)});
+ txt(a.n,hi-18,18,34,'#fff2c7',1);
+ const count=Number(!!s.name)+Number(!!(s.plus&&s.other));
+ if(count===2){txt(s.name,H-73,25,w-72,'#fff7e7',1.1);txt(s.other,H-39,25,w-72,'#fff7e7',1.1);star(m,H-56,3,light)}
+ else if(count)txt(s.name||s.other,H-46,wide?30:31,w-70,'#fff6de',1.3);
+ else txt('TSUKIKUREN',H-43,wide?16:14,w-92,light,4);
+ // Cartela distinta por colección
+ rect(0,H+13,w,h-H,night);
+ const T=h-H;
+ at(0,H,0,1,()=>{
+  mirror(()=>{
+   let d='M0 -65Q18 21 '+(m-55)+' 4Q'+(m-13)+' 0 '+m+' -20V'+T+'H0Z';
+   path(d,grad(0,0,m,T,night,jewel,night,base));
+   ln(d.split('V')[0],gold,2);
+   const vi='M'+m+' -14C'+(m-42)+' 22 25 -5 23 '+(T*.5)+'Q27 '+(T-10)+' '+m+' '+(T-4);
+   const straight='M'+m+' -14L53 13L21 '+(T*.51)+'L64 '+(T-13)+'L'+m+' '+(T-4);
+   let p=vip||g==='maid'?vi:straight;
+   path(p+'Z',vert(-10,T,night,base,night));ln(p,gold,4);
+   ln('M0 4Q13 31 71 12Q7 41 10 '+(T-16)+'L3 '+T,glow,2.3);
+   for(let i=0;i<3;i++)path('M0 '+(T-6-i*12)+'Q24 '+(T-46-i*8)+' '+(72+i*23)+' '+T+'H0Z',i%2?jewel:night,i===0?gold:glow,1.4);
+   if(g==='maid')flower(53,T*.52,12);
+  });
+  rect(0,T-4,w,4,gold);star(m,-10,6,light);star(m,T-14,5,light)
+ });
+ txt(s.plus&&vip?'VIP+':label,H+T*.51,vip&&!wide?59:wide?29:g==='bar'?30:35,w-110,vert(H+12,h-16,'#fffde3','#ffe8bc','#ffbb74'),vip?5:3);
+ ctx.restore()
+}
+
+const pages=[{"g":"vip","file":"vip-01-06.jpg","cols":3,"filas":2,"w":384,"h":576,"items":[{"id":2,"g":"vip","lugar":"N1 · Entrada","plus":false,"n":"01"},{"id":5,"g":"vip","lugar":"N1 · Entrada","plus":true,"n":"02"},{"id":7,"g":"vip","lugar":"N1 · Plaza del DJ","plus":true,"n":"03"},{"id":11,"g":"vip","lugar":"N2 · Escalera de las habitaciones","plus":false,"n":"04"},{"id":13,"g":"vip","lugar":"N2 · Escalera de las habitaciones","plus":true,"n":"05"},{"id":14,"g":"vip","lugar":"N3 · Escalera del parque","plus":false,"n":"06"}]},{"g":"vip","file":"vip-07-08.jpg","cols":2,"filas":1,"w":384,"h":576,"items":[{"id":16,"g":"vip","lugar":"N3 · Escalera del parque","plus":true,"n":"07"},{"id":28,"g":"vip","lugar":"N1 · Puente del té","plus":false,"n":"08"}]},{"g":"vip","file":"vip-09-14.jpg","cols":3,"filas":2,"w":384,"h":576,"items":[{"id":29,"g":"vip","lugar":"N1 · Puente del té","plus":true,"n":"09"},{"id":32,"g":"vip","lugar":"N1 · Acceso a fotos","plus":true,"n":"10"},{"id":42,"g":"vip","lugar":"N3 · Puente de la luna","plus":false,"n":"11"},{"id":43,"g":"vip","lugar":"N3 · Puente de la luna","plus":true,"n":"12"},{"id":45,"g":"vip","lugar":"N3 · Jardín","plus":true,"n":"13"},{"id":46,"g":"vip","lugar":"N3 · Parque","plus":false,"n":"14"}]},{"g":"vip","file":"vip-15-16.jpg","cols":2,"filas":1,"w":384,"h":576,"items":[{"id":48,"g":"vip","lugar":"N3 · Chill","plus":false,"n":"15"},{"id":49,"g":"vip","lugar":"N3 · Chill","plus":true,"n":"16"}]},{"g":"vip","file":"vip-17-22.jpg","cols":3,"filas":2,"w":384,"h":576,"items":[{"id":52,"g":"vip","lugar":"N2 · Pasillo central","plus":false,"n":"17"},{"id":53,"g":"vip","lugar":"N2 · Pasillo central","plus":true,"n":"18"},{"id":55,"g":"vip","lugar":"N2 · Exterior A02 · Marea","plus":false,"n":"19"},{"id":56,"g":"vip","lugar":"N2 · Exterior A03 · Orión","plus":true,"n":"20"},{"id":58,"g":"vip","lugar":"N2 · Exterior V01 · Kintsugi","plus":false,"n":"21"},{"id":59,"g":"vip","lugar":"N2 · Exterior V02 · Luna doble","plus":true,"n":"22"}]},{"g":"vip","file":"vip-23-24.jpg","cols":2,"filas":1,"w":384,"h":576,"items":[{"id":61,"g":"vip","lugar":"N2 · Exterior O01 · Tsukikuren","plus":false,"n":"23"},{"id":62,"g":"vip","lugar":"N2 · Exterior S01 · Koban","plus":true,"n":"24"}]},{"g":"patreon","file":"patreon-01-06.jpg","cols":2,"filas":3,"w":640,"h":360,"items":[{"id":1,"g":"patreon","lugar":"N1 · Llegada","plus":false,"n":"01"},{"id":3,"g":"patreon","lugar":"N1 · Cabina DJ","plus":false,"n":"02"},{"id":6,"g":"patreon","lugar":"N1 · Cabina DJ","plus":false,"n":"03"},{"id":9,"g":"patreon","lugar":"S1 · Escalera a Dancers","plus":false,"n":"04"},{"id":12,"g":"patreon","lugar":"N2 · Escalera de las habitaciones","plus":false,"n":"05"},{"id":15,"g":"patreon","lugar":"N3 · Escalera del parque","plus":false,"n":"06"}]},{"g":"patreon","file":"patreon-07-08.jpg","cols":1,"filas":2,"w":640,"h":360,"items":[{"id":17,"g":"patreon","lugar":"N1 · Paseo al Maid Café","plus":false,"n":"07"},{"id":23,"g":"patreon","lugar":"N1 · Escalera VIP","plus":false,"n":"08"}]},{"g":"patreon","file":"patreon-09-14.jpg","cols":2,"filas":3,"w":640,"h":360,"items":[{"id":26,"g":"patreon","lugar":"N1 · Bar Yoi","plus":false,"n":"09"},{"id":27,"g":"patreon","lugar":"N1 · Salón del té","plus":false,"n":"10"},{"id":35,"g":"patreon","lugar":"S1 · Gradas de Dancers","plus":false,"n":"11"},{"id":37,"g":"patreon","lugar":"S1 · Gradas de Dancers","plus":false,"n":"12"},{"id":40,"g":"patreon","lugar":"S1 · Calentamiento","plus":false,"n":"13"},{"id":41,"g":"patreon","lugar":"N3 · Puente del parque","plus":false,"n":"14"}]},{"g":"patreon","file":"patreon-15-16.jpg","cols":1,"filas":2,"w":640,"h":360,"items":[{"id":47,"g":"patreon","lugar":"N3 · Chill","plus":false,"n":"15"},{"id":51,"g":"patreon","lugar":"N2 · Acceso a las villas","plus":false,"n":"16"}]},{"g":"patreon","file":"patreon-17-19.jpg","cols":1,"filas":3,"w":640,"h":360,"items":[{"id":54,"g":"patreon","lugar":"N2 · Exterior A01 · Hanami","plus":false,"n":"17"},{"id":57,"g":"patreon","lugar":"N2 · Exterior A04 · Bambú","plus":false,"n":"18"},{"id":60,"g":"patreon","lugar":"N2 · Exterior P01 · Matsuri","plus":false,"n":"19"}]},{"g":"dancer","file":"dancer-01-06.jpg","cols":3,"filas":2,"w":384,"h":576,"items":[{"id":8,"g":"dancer","lugar":"S1 · Escalera a Dancers","plus":false,"n":"01"},{"id":10,"g":"dancer","lugar":"S1 · Escalera a Dancers","plus":false,"n":"02"},{"id":34,"g":"dancer","lugar":"S1 · Escenario de Dancers","plus":false,"n":"03"},{"id":36,"g":"dancer","lugar":"S1 · Escenario de Dancers","plus":false,"n":"04"},{"id":38,"g":"dancer","lugar":"S1 · Pasillo de ensayo","plus":false,"n":"05"},{"id":39,"g":"dancer","lugar":"S1 · Pasillo de ensayo","plus":false,"n":"06"}]},{"g":"maid","file":"maid-01-04.jpg","cols":2,"filas":2,"w":384,"h":576,"items":[{"id":18,"g":"maid","lugar":"N1 · Paseo al Maid Café","plus":false,"n":"01"},{"id":19,"g":"maid","lugar":"N1 · Paseo al Maid Café","plus":false,"n":"02"},{"id":21,"g":"maid","lugar":"N1 · Pasarela de Luna","plus":false,"n":"03"},{"id":22,"g":"maid","lugar":"N1 · Pasarela de Flor","plus":false,"n":"04"}]},{"g":"bar","file":"bar-01-02.jpg","cols":2,"filas":1,"w":384,"h":576,"items":[{"id":24,"g":"bar","lugar":"N1 · Puente del bar","plus":false,"n":"01"},{"id":25,"g":"bar","lugar":"N1 · Pasarela del bar","plus":false,"n":"02"}]}];
+function tile(a,s={},scale=1,overlay=false){
+ const c=document.createElement("canvas");c.width=(a.g==="patreon"?640:384)*scale;c.height=(a.g==="patreon"?360:576)*scale;draw(c,a,s,overlay);return c
+}
+function sheet(p,db={},scale=1){
+ const c=document.createElement("canvas");c.width=p.w*p.cols*scale;c.height=p.h*p.filas*scale;
+ p.items.forEach((a,i)=>{const s=db[a.g+a.n]||{plus:a.plus}; c.getContext('2d').drawImage(tile(a,s,scale),i%p.cols*p.w*scale,Math.floor(i/p.cols)*p.h*scale)});return c
+}
+async function decode(src){
+ if(typeof src!=="string"||!/^data:image\/(png|jpeg|webp);base64,/i.test(src))throw Error("Elige un archivo JPG, PNG o WebP válido.");
+ const img=new Image();img.src=src;await img.decode();return img
+}
+async function load(f){
+ const src=await new Promise((r,j)=>{let reader=new FileReader();reader.onload=()=>r(reader.result);reader.onerror=j;reader.readAsDataURL(f)});
+ return decode(src)
+}
+async function prepare(f,item){
+ const img=await load(f), s=state(item);
+ // El proyecto conserva una copia de trabajo local con un máximo de 1920 px por lado.
+ let im=img;
+ if(Math.max(img.width,img.height)>1920){
+  let r=1920/Math.max(img.width,img.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*r));c.height=Math.max(1,Math.round(img.height*r));let x=c.getContext('2d');x.imageSmoothingQuality="high";x.drawImage(img,0,0,c.width,c.height);im=await decode(c.toDataURL('image/webp',.97))
+ }
+ return {...s,flat:null,img:im,zoom:1,x:0,y:0}
+}
+function archive(files){
+ const crc=new Uint32Array(256);
+ for(let i=0;i<256;i++){let n=i;for(let j=0;j<8;j++)n=n&1?(n>>>1)^0xedb88320:n>>>1;crc[i]=n}
+ const u16=n=>[n&255,(n>>>8)&255],u32=n=>[...u16(n),...u16(n>>>16)];
+ const blocks=[],toc=[];let offset=0,size=0;
+ const today=new Date(),date=(today.getFullYear()-1980)*512+(today.getMonth()+1)*32+today.getDate();
+ for(const [file,buf] of files){
+  let code=-1;for(let v of buf)code=(code>>>8)^crc[(code^v)&255];
+  const name=new TextEncoder().encode("cuadros/"+file);
+  const spec=[...u16(20),0,0,0,0,0,0,...u16(date),...u32(code^-1),...u32(buf.length),...u32(buf.length),...u16(name.length),0,0];
+  const head=new Uint8Array([80,75,3,4,...spec,...name]);
+  const record=new Uint8Array([80,75,1,2,20,0,...spec,0,0,0,0,0,0,0,0,0,0,...u32(offset),...name]);
+  blocks.push(head,buf);toc.push(record);offset+=head.length+buf.length;size+=record.length;
+ }
+ return new Blob([...blocks,...toc,new Uint8Array([80,75,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(size),...u32(offset),0,0])],{type:"application/zip"})
+}
+
+
+const $=id=>document.getElementById(id), key=b=>b.g+b.n, records=pages.flatMap(q=>q.items);
+const cats={vip:["VIP / VIP+","crown"],patreon:["Patrocinadores","moon"],dancer:["Dancer","fan"],maid:["Maid Café","cup"],bar:["Bartender","glass"]};
+const glyphs={
+folder:"M2 19V5h7l2 3h11v11zM2 11h20",help:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 5 2l-2 1.5V14m0 3v.1",cloud:"M6 18a5 5 0 1 1-.4-10A7 7 0 0 1 19 9a4.5 4.5 0 0 1-.5 9M12 21V10m-4 4 4-4 4 4",
+pin:"M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0M14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0",expand:"M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6",left:"M15 5l-7 7 7 7",right:"M9 5l7 7-7 7",reset:"M3 5v6h6M3 11a9 9 0 1 1 3 8",image:"M20 12v7H3V4h10M4 17l5-5 4 4 3-3 4 4M10 8a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0M19 2v7m-3.5-3.5h7",
+frame:"M3 3h18v18H3zM7 7h10v10H7z",plain:"M4 4h16v16H4z",lock:"M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3",book:"M12 6C8 3 5 4 2 4v15c4-.8 7-.7 10 1 3-1.7 6-1.8 10-1V4c-3 0-6-1-10 2v14",download:"M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5",
+crown:"M4.5 17 2 6l6 5 4-8 4 8 6-5-2.5 11zM5 20h14",moon:"M20 15a9 9 0 0 1-11-12 9.4 9.4 0 1 0 11 12ZM17 3v7m-3.5-3.5h7",fan:"M12 19 1 9Q12-3 23 9zM12 19 6 6m6 13V4m0 15 6-13M10 21l4-4m0 4-4-4",cup:"M3 9h14v4q0 6-7 6t-7-6zM17 10h2a3 3 0 1 1-2 5M3 21h15M8 6 7 3m6 3-1-3",glass:"M2 5h20L12 15zM12 15v6m-5 0h10M6 9h12M15 9l5-7",
+x:"M6 6l12 12M6 18 18 6",check:"M4 12l5 5L20 6",external:"M14 4h6v6m0-6L10 14M9 5H4v15h15v-5",done:"M5 12l4 4L19 6M22 12a10 10 0 1 1-6-9"
+};
+function icon(name){let el=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(el.namespaceURI,'path');el.setAttribute('viewBox','0 0 24 24');el.setAttribute('aria-hidden','true');path.setAttribute('d',glyphs[name]);el.append(path);return el}
+document.querySelectorAll('[data-i]').forEach(el=>el.prepend(icon(el.dataset.i)));
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+const press=(b,v)=>b.setAttribute('aria-pressed',String(v));
+const baseUrl="https://shirou1711vrc.github.io/tsukikuren-rangos/cuadros/",repo="https://api.github.com/repos/Shirou1711vrc/tsukikuren-rangos/contents/cuadros/";
+let db={},pending=new Set(),a=records[0],p=pages[0],timer,tasks=0,idb,saveTimer,revision=0,unsaved=false;
+const fresh=b=>({plus:b.plus,style:b.g,frame:b.g!=='patreon',fit:b.g==='patreon',name:'',other:'',zoom:1,x:0,y:0,bg:'#110f17'});
+const state=(b=a)=>db[key(b)]||fresh(b);
+const pageAt=b=>pages.find(q=>q.items.includes(b));
+function info(t){const el=$('msg');el.textContent=t;el.showPopover?.();clearTimeout(timer);timer=setTimeout(()=>{el.hidePopover?.();el.textContent=''},5000)}
+function save(data,name){const l=document.createElement("a");l.download=name;l.href=typeof data==="string"?data:URL.createObjectURL(data);l.click();if(typeof data!=="string")setTimeout(()=>URL.revokeObjectURL(l.href),60000)}
+function saved(t,good=false){const s=document.createElement('span');s.textContent=t;$('saved').replaceChildren(icon(good?'done':'lock'),s);$('saved').title=t}
+function snapshot(){
+ const cuadros={};
+ for(const k of Object.keys(db)){const {img,flat,...v}=db[k];if(img)v.picture=img.src;if(flat)v.jpg=flat.src;cuadros[k]=v}
+ return {tsukikuren:39,cuadros,pendientes:[...pending],actual:key(a)}
+}
+async function restore(o,auto=false){
+ if(!o||![35,39].includes(o.tsukikuren)||!o.cuadros||typeof o.cuadros!=='object'||Array.isArray(o.cuadros))throw Error("Elige una copia JSON del proyecto 0.35 o 0.39.");
+ const next={},clamp=(n,l,u)=>Math.min(u,Math.max(l,Number(n)||0));
+ for(let b of records){
+  const v=o.cuadros[key(b)];if(!v)continue;
+  const s=fresh(b);
+  if(Object.hasOwn(paletas,v.style))s.style=v.style;
+  Object.assign(s,{plus:s.style==='vip'&&(v.plus??s.plus)===true,name:String(v.name||'').slice(0,38),other:String(v.other||'').slice(0,38),zoom:clamp(v.zoom,1,4),x:clamp(v.x,-100,100),y:clamp(v.y,-100,100),frame:v.frame??(o.tsukikuren===35?true:s.frame),fit:!!v.fit});
+  if(/^#[a-f0-9]{6}$/i.test(v.bg))s.bg=v.bg;
+  if(v.picture)s.img=await decode(v.picture);if(v.jpg)s.flat=await decode(v.jpg);
+  next[key(b)]=s
+ }
+ db=next;pending=new Set(Object.keys(next).filter(k=>!Array.isArray(o.pendientes)||o.pendientes.includes(k)));
+ choose(records.find(b=>key(b)===o.actual)||records.find(b=>db[key(b)])||records[0]);if(!auto)schedule()
+}
+function schedule(){unsaved=true;revision++;saved('Guardando…');clearTimeout(saveTimer);saveTimer=setTimeout(persist,260)}
+function persist(){
+ clearTimeout(saveTimer);const id=revision;
+ const fail=()=>saved('Guarda una copia en Proyecto');
+ try{if(!idb)return fail();
+ const tx=idb.transaction('local','readwrite');tx.objectStore('local').put(snapshot(),'taller');
+ tx.oncomplete=()=>{if(id===revision){unsaved=false;saved('Guardado en este navegador',true)}};tx.onabort=tx.onerror=fail
+ }catch{fail()}
+}
+async function init(){
+ choose(a);saved("Cargando borrador");
+ try{
+ idb=await new Promise((ok,bad)=>{const z=indexedDB.open('Tsukikuren-Utsushi',1);z.onupgradeneeded=()=>z.result.createObjectStore('local');z.onsuccess=()=>ok(z.result);z.onerror=bad});
+ const o=await new Promise((ok,bad)=>{let r=idb.transaction('local').objectStore('local').get('taller');r.onsuccess=()=>ok(r.result);r.onerror=bad});
+ if(o)await restore(o,true);saved(o?'Guardado en este navegador':'Borrador local',true)
+ }catch{saved('Usa Proyecto para guardar');info('No se pudo abrir el borrador automático. Puedes abrir o guardar un JSON en Proyecto.')}
+}
+window.addEventListener('beforeunload',e=>{if(unsaved){e.preventDefault();e.returnValue=""}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&unsaved)persist()});
+async function task(fn){
+ if(tasks)return;tasks++;
+ for(let el of document.querySelectorAll('header,main'))el.inert=true;
+ try{await fn()}catch(e){info(e.message||'No se pudo completar la operación.')}
+ finally{tasks--;for(let el of document.querySelectorAll('header,main'))el.inert=false}
+}
+function mark(v,b=a){db[key(b)]=v;pending.add(key(b));schedule()}
+function edit(changes,refresh=false){mark({...state(),...changes});refresh?choose(a):paint()}
+function paint(){
+ const s=state(),c=$('preview');if(c.width!==p.w||c.height!==p.h){c.width=p.w;c.height=p.h}draw(c,a,s);
+ c.classList.toggle('move',!!s.img&&!s.flat);$('caption').textContent=(a.g==='patreon'?'Horizontal':a.g==='vip'?'VIP':cats[a.g][0])+'  ·  '+a.n;
+ $('scale').textContent=Number(s.zoom).toFixed(2)+'×';
+ for(let b of aList()){const n=$('n'+b.n);n.classList.toggle('changed',pending.has(key(b)));n.classList.toggle('local',!!db[key(b)])}
+ const n=pages.filter(q=>q.items.some(b=>pending.has(key(b)))).length;
+ for(let k of ['mobile','start'])$(k).replaceChildren(icon('cloud'),'Preparar publicación'+(n>1?' ('+n+')':''));
+}
+function aList(){return records.filter(b=>b.g===a.g)}
+for(let g in cats){
+ let b=document.createElement('button'),n=document.createElement('b');
+ b.id='cat'+g;b.onclick=()=>choose(records.find(t=>t.g===g));n.textContent=records.filter(t=>t.g===g).length;
+ b.append(icon(cats[g][1]),cats[g][0],n);$('tabs').append(b);$('collection').add(new Option(cats[g][0]+' · '+n.textContent+' cuadros',g))
+}
+$('collection').onchange=e=>choose(records.find(b=>b.g===e.target.value));
+function choose(b){
+ $('collection').value=b.g;
+ a=b;p=pageAt(a);let s=state(),all=aList();$('where').textContent=b.lugar;
+ for(let g in cats)press($('cat'+g),a.g===g);
+ if($('numbers').dataset.group!==a.g){
+ $('numbers').dataset.group=a.g;
+ $('numbers').replaceChildren(...all.map(z=>{let n=document.createElement('button');n.id='n'+z.n;n.textContent=z.n;n.title=z.n+' · '+z.lugar;n.setAttribute("aria-label",n.title);n.onclick=()=>choose(z);return n}))
+ }
+ for(let t of all)press($('n'+t.n),t===a);
+ const holder=$('numbers'),num=$('n'+b.n);
+ if(holder.scrollWidth>holder.clientWidth)holder.scrollLeft+=num.getBoundingClientRect().left-holder.getBoundingClientRect().left-holder.clientWidth/2+num.offsetWidth/2;
+ $('prev').disabled=b===all[0];$('next').disabled=b===all.at(-1);
+ $('options').hidden=!s.frame;$('nomarco').hidden=!!s.frame;$('controls').hidden=!!s.flat;$('flat').hidden=!s.flat;
+ $('pick').textContent=s.img||s.flat?'Cambiar foto':'Elegir foto';$('photo').classList.toggle('has',!!(s.img||s.flat));
+ $('style').value=s.plus?'plus':s.style;$('second').hidden=!s.plus;
+ for(let k of ['name','other','zoom','bg'])$(k).value=s[k];
+ $('axes').hidden=!s.img;$('background').hidden=!s.fit&&!!s.frame;
+ press($('yes'),!!s.frame);press($('no'),!s.frame);press($('fit'),!!s.fit);press($('cover'),!s.fit);
+ paint()
+}
+$('prev').onclick=()=>choose(records[records.indexOf(a)-1]);$('next').onclick=()=>choose(records[records.indexOf(a)+1]);
+$('yes').onclick=()=>edit({frame:true},true);$('no').onclick=()=>edit({frame:false},true);
+$('style').onchange=e=>{let v=e.target.value;edit({style:v==='plus'?'vip':v,plus:v==='plus'},true)};
+for(const k of ['name','other','bg','zoom'])$(k).oninput=()=>edit({[k]:k==='zoom'?+$(k).value:$(k).value});
+for(let k of ['cover','fit'])$(k).onclick=()=>edit({fit:k==='fit',zoom:1,x:0,y:0},true);
+$('reset').onclick=()=>{if(confirm('¿Dejar el cuadro '+a.n+' con el diseño de muestra? Para retirarlo del mapa tendrás que publicar el JPG.'))edit(fresh(a),true)};
+$('undo').onclick=()=>{if(confirm("¿Descartar la copia local de este cuadro y volver a la muestra? La hoja publicada queda intacta.")){delete db[key(a)];pending.delete(key(a));schedule();choose(a);$('files').close()}};
+$('preview').onclick=()=>{if(!state().img)$('pic').click()};
+$('photo').onclick=()=>$('pic').click();
+const bounded=n=>Math.min(100,Math.max(-100,n));
+let drag;
+$('preview').onpointerdown=e=>{
+ const s=state();if(!s.img)return;
+ const bounds=e.currentTarget.getBoundingClientRect(),height=s.frame?(p.g==='patreon'?314:490):p.h;
+ const ratio=(s.fit?Math.min:Math.max)(p.w/s.img.width,height/s.img.height)*s.zoom;
+ const dx=(s.img.width*ratio-p.w)*bounds.width/p.w,dy=(s.img.height*ratio-height)*bounds.height/p.h;
+ drag={x:s.x,y:s.y,cx:e.clientX,cy:e.clientY,dx,dy};e.currentTarget.setPointerCapture(e.pointerId)
+};
+$('preview').onpointermove=e=>{if(!drag)return;let d=drag;edit({x:Math.abs(d.dx)>1?bounded(d.x+(e.clientX-d.cx)*200/d.dx):0,y:Math.abs(d.dy)>1?bounded(d.y+(e.clientY-d.cy)*200/d.dy):0})};
+$('preview').onlostpointercapture=()=>drag=null;
+$('preview').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('pic').click();return}const delta={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]}[e.key];if(delta&&state().img){e.preventDefault();edit({x:bounded(state().x+delta[0]),y:bounded(state().y+delta[1])})}};
+async function put(files){
+ const slots=aList().slice(Number(a.n)-1);
+ if(!files.length)return;
+ if(files.length>slots.length)throw Error("Solo quedan "+slots.length+" cuadros en este grupo a partir del "+a.n+".");
+ const sorted=[...files].sort((x,y)=>x.name.localeCompare(y.name,'es',{numeric:true}));
+ if(files.length>1&&!confirm('¿Colocar estas fotos en orden de nombre del '+a.n+' al '+slots[files.length-1].n+'? Se reemplazarán los borradores de esos cuadros.'))return;
+ const edits=[];
+ for(let i=0;i<files.length;i++)edits.push(await prepare(sorted[i],slots[i]));
+ edits.forEach((v,i)=>mark(v,slots[i]));choose(a);
+ if(edits.length>1)info(edits.length+' fotos colocadas. Revisa las hojas antes de publicarlas.')
+}
+for(let k of ['stage','photo']){
+ $(k).ondragover=e=>{e.preventDefault();$(k).classList.add('drag')};
+ $(k).ondragleave=()=>$(k).classList.remove('drag');
+ $(k).ondrop=e=>{e.preventDefault();$(k).classList.remove('drag');const ls=[...e.dataTransfer.files];task(()=>put(ls))}
+}
+document.addEventListener('paste',e=>{if(document.querySelector('dialog[open]')||!e.clipboardData.files.length)return;const ls=[...e.clipboardData.files];e.preventDefault();task(()=>put(ls))});
+$('project').onclick=()=>{$('png').disabled=!state().frame||!!state().flat;$('undo').disabled=!db[key(a)];$('files').showModal()};
+$('help').onclick=$('how').onclick=()=>$('guide').showModal();
+function enlarge(c,title){$('largeName').textContent=title;$('detail').replaceChildren(c);$('large').showModal()}
+$('expand').onclick=()=>enlarge(tile(a,state(),2),$('caption').textContent);
+$('save').onclick=()=>{save(new Blob([JSON.stringify(snapshot())],{type:"application/json"}),'Tsukikuren-privado.json');$('files').close();unsaved=false;info('Copia privada descargada. Contiene las fotos y los nombres.')};
+$('open').onclick=()=>$('proj').click();$('import').onclick=()=>$('whole').click();
+$('png').onclick=()=>save(tile(a,state(),2,true).toDataURL(),"marco-"+state().style+"-"+a.n+".png");
+function checkSize(im,q){if(im.width!==q.w*q.cols||im.height!==q.h*q.filas)throw Error("La hoja "+q.file+" debe medir "+q.w*q.cols+" × "+q.h*q.filas+" píxeles.")}
+async function openWhole(f){
+ const im=await load(f);checkSize(im,p);
+ if(!confirm("¿Usar el JPG para todos los cuadros de "+p.file+"? Esta hoja sustituirá sus borradores."))return;
+ const flats=[];
+ for(let i=0;i<p.items.length;i++){
+ let c=document.createElement('canvas');c.width=p.w;c.height=p.h;c.getContext('2d').drawImage(im,-(i%p.cols)*p.w,-Math.floor(i/p.cols)*p.h);flats.push(await decode(c.toDataURL()))
+ }
+ p.items.forEach((b,i)=>mark({...fresh(b),flat:flats[i]},b));choose(a)
+}
+for(const [id,callback] of [['pic',put],['proj',async files=>{
+ const o=JSON.parse(await files[0].text());
+ if(Object.keys(db).length&&!confirm("¿Abrir esta copia en lugar del borrador de este navegador? Guarda tu borrador primero si quieres conservarlo."))return;
+ await restore(o);info('Proyecto abierto. Revisa tus fotos antes de publicar.')
+}],['whole',f=>openWhole(f[0])]])$(id).onchange=e=>{const ls=[...e.target.files];e.target.value='';if(!ls.length)return;$('files').close();task(()=>callback(ls))};
+
+
+async function request(url){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),15000);
+ try{
+ const r=await fetch(url,{cache:'no-store',redirect:'error',credentials:'omit',signal:ctl.signal,referrerPolicy:'no-referrer'});
+ if(!r.ok)throw Error('No se pudo leer el archivo público. Código '+r.status+'.');return await r.blob()
+ }finally{clearTimeout(timer)}
+}
+async function online(q){
+ const r=await request(repo+q.file+'?ref=main');
+ const js=JSON.parse(await r.text());
+ if(js.encoding!=='base64'||!js.content||!js.sha||js.size>1000000)throw Error('La hoja de GitHub no está disponible en el formato esperado.');
+ const im=await decode("data:image/jpeg;base64,"+js.content.replace(/\s/g,''));
+ checkSize(im,q);return {im,sha:js.sha}
+}
+async function publicImage(q){
+ const b=await request(baseUrl+q.file+'?comprobar='+Date.now());
+ const im=await load(b);checkSize(im,q);return {im,blob:b}
+}
+function merged(q,donor,local=false){
+ let c=document.createElement('canvas');c.width=q.w*q.cols;c.height=q.h*q.filas;const x=c.getContext('2d');
+ if(donor)x.drawImage(donor,0,0);
+ q.items.forEach((b,i)=>{if(!donor||local||pending.has(key(b)))x.drawImage(tile(b,state(b)),i%q.cols*q.w,Math.floor(i/q.cols)*q.h)});
+ return c
+}
+async function jpeg(c){
+ for(let quality of [.93,.88,.8,.7,.6,.5]){
+ const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',quality));
+ if(blob&&blob.size<990000)return blob
+ }
+ throw Error('Esta hoja es demasiado grande. Usa fotos más sencillas.')
+}
+function changed(q){return q.items.filter(b=>pending.has(key(b)))}
+let round=0,prepared=null;
+function enableUpload(v){$('github').setAttribute('aria-disabled',!v);$('github').tabIndex=v?0:-1}
+$('github').onclick=e=>{if($('github').getAttribute('aria-disabled')==='true')e.preventDefault()};
+$('publish').onclose=()=>{round++;prepared=null};
+async function publish(local=false){
+ if(!local&&!changed(p).length&&pending.size)choose(records.find(b=>pending.has(key(b))));
+ const q=p,serial=++round;
+ const active=()=>serial===round&&$('publish').open;
+ prepared=null;$('download').disabled=$('check').disabled=true;enableUpload(false);
+ $('more').hidden=$('offline').hidden=true;$('filename').textContent=q.file;
+ $('todo').textContent=changed(q).length?'Cambios en '+changed(q).map(b=>b.n).join(', '):'Sin cambios pendientes';
+ $('source').textContent='';$('proof').replaceChildren();$('status').textContent='Leyendo la hoja actual para conservar los otros cuadros…';
+ if(!$('publish').open)$('publish').showModal();
+ try{
+ const current=local?null:await online(q);
+ if(!active())return;
+ const c=merged(q,current?.im),b=await jpeg(c);
+ if(!active())return;
+ $('proof').replaceChildren(c);$('source').textContent=local?'Solo datos locales. Verifica cada cuadro antes de subir.':'Hoja actual de GitHub con tus cambios';
+ if(!changed(q).length&&!local){$('status').textContent='Elige una foto o modifica el marco antes de publicar.';return}
+ prepared={blob:b,q,sha:current?.sha};
+ $('status').textContent=local?'Revisa que no falten fotos. Esta copia sustituirá la hoja completa.':'El JPG está listo. Los demás números se han tomado de la hoja publicada.';
+ $('download').disabled=false;
+ }catch{
+ if(!active())return;
+ $('status').textContent='No pude consultar la última hoja de GitHub. Vuelve a intentarlo o abre la hoja actual en Proyecto. Si usas solo el borrador local, podrían faltar otras fotos.';
+ $('offline').hidden=false;
+ }
+}
+$('start').onclick=$('mobile').onclick=()=>publish();
+$('offline').onclick=()=>{if(confirm('¿Preparar esta hoja sin leer GitHub? Los cuadros que falten en tu borrador se rellenarán con muestras. Compruébalos antes de subirla.'))publish(true)};
+$('more').onclick=()=>{$('publish').close();choose(records.find(b=>pending.has(key(b))));info('Revisa esta hoja y pulsa Preparar publicación.')};
+$('remote').onclick=()=>{
+ $('files').close();task(async()=>{const q=p;let result=await publicImage(q);enlarge(mergedOriginal(q,result.im),q.file+' · GitHub Pages')})
+};
+$('published').onclick=()=>task(async()=>{
+ const q=p,b=a,i=q.items.indexOf(b);info("Consultando GitHub Pages…");
+ const r=await publicImage(q),c=document.createElement('canvas');c.width=q.w;c.height=q.h;
+ c.getContext('2d').drawImage(r.im,-(i%q.cols)*q.w,-Math.floor(i/q.cols)*q.h);
+ $('msg').hidePopover?.();enlarge(c,'Publicado · '+cats[q.g][0]+' '+b.n)
+});
+function mergedOriginal(q,im){const c=document.createElement('canvas');c.width=q.cols*q.w;c.height=q.filas*q.h;c.getContext('2d').drawImage(im,0,0);return c}
+$('download').onclick=async()=>{
+ const m=prepared;if(!m)return;const {q,blob}=m;
+ $('download').disabled=true;
+ try{
+ let handle;
+ if(window.showSaveFilePicker&&window.isSecureContext){
+ try{handle=await window.showSaveFilePicker({suggestedName:q.file,types:[{description:'Hoja JPG',accept:{'image/jpeg':['.jpg']}}]})}
+ catch(e){if(e.name==="AbortError")return}
+ }
+ if(handle&&handle.name!==q.file){$('status').textContent='Elige exactamente '+q.file+' para que el mapa lo reconozca.';return}
+ if(m.sha){
+ $('status').textContent='Comprobando que nadie haya actualizado la hoja…';
+ let latest;try{latest=await online(q)}catch{throw Error('No pude verificar la última versión. Vuelve a intentarlo en unos minutos.')}
+ if(prepared!==m)return;
+ if(latest.sha!==m.sha){await publish();$('status').textContent='La hoja cambió en GitHub. Revisa la nueva vista previa y vuelve a guardar.';return}
+ }
+ if(handle){const w=await handle.createWritable();await w.write(blob);await w.close()}else save(blob,q.file);
+ if(m!==prepared)return;enableUpload(true);$('check').disabled=false;
+ $('status').textContent='Ahora sube '+q.file+' a GitHub. El taller nunca te pedirá una contraseña.';
+ }catch(e){$('status').textContent=e.message||'No se pudo guardar el archivo.'}
+ finally{if(prepared===m)$('download').disabled=false}
+};
+async function equalBlobs(x,y){
+ if(x.size!==y.size)return false;
+ const u=new Uint8Array(await x.arrayBuffer()),v=new Uint8Array(await y.arrayBuffer());
+ return u.every((b,i)=>b===v[i])
+}
+$('check').onclick=async()=>{
+ const m=prepared;if(!m)return;
+ $('status').textContent='Comparando tu JPG con el que está disponible para el mapa…';$('check').disabled=true;
+ try{
+ const result=await publicImage(m.q);
+ const equal=await equalBlobs(result.blob,m.blob);if(prepared!==m)return;
+ if(!equal){$('status').textContent='GitHub Pages todavía muestra otra versión. Comprueba el nombre del JPG y vuelve a intentarlo en unos minutos.';return}
+ m.q.items.forEach(b=>pending.delete(key(b)));schedule();paint();
+ $('status').textContent='Publicado. GitHub Pages entrega exactamente tu JPG. VRChat puede tardar en refrescarlo.';
+ $('download').disabled=true;enableUpload(false);$('more').hidden=!pending.size;prepared=null
+ }catch{if(prepared===m)$('status').textContent='No pude comprobar la publicación. Espera unos minutos y vuelve a intentarlo.'}
+ finally{if(prepared===m)$('check').disabled=false}
+};
+$('pack').onclick=()=>{
+ if(!confirm("¿Preparar una copia ZIP con las 14 hojas? Cada una combinará la versión de GitHub con tus cambios pendientes."))return;
+ $('files').close();task(async()=>{const files=[];
+ for(const q of pages){
+ info("Preparando "+q.file+"…");
+ let donor;try{donor=await online(q)}catch{throw Error("Se detuvo la descarga. No pude leer "+q.file+" de GitHub.")}
+ const b=await jpeg(merged(q,donor.im));
+ files.push([q.file,new Uint8Array(await b.arrayBuffer())])
+ }
+ save(archive(files),"Tsukikuren-cuadros.zip");info("Copia de los 55 cuadros descargada.")
+ })
+};
+task(init);
+</script>
+</body></html>
